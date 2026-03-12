@@ -35,6 +35,7 @@ namespace Crosspipe {
             this.set_accels_for_action ("win.zoom-reset", { "<Ctrl>0" });
             this.set_accels_for_action ("win.zoom-fit", { "<Ctrl>f" });
             this.set_accels_for_action ("win.refresh", { "F5", "<Ctrl>r" });
+            this.set_accels_for_action ("win.auto-layout", { "<Ctrl>l" });
         }
         
         protected override int handle_local_options (GLib.VariantDict options) {
@@ -89,6 +90,7 @@ namespace Crosspipe {
             general_section.add (new Adw.ShortcutsItem ("Quit", "<Ctrl>q"));
             general_section.add (new Adw.ShortcutsItem ("Refresh Graph", "F5"));
             general_section.add (new Adw.ShortcutsItem ("Refresh Graph (Alt)", "<Ctrl>r"));
+            general_section.add (new Adw.ShortcutsItem ("Auto Layout", "<Ctrl>l"));
             dialog.add (general_section);
             
             // View Section

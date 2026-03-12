@@ -49,6 +49,7 @@ sources = files(
   'src/canvas/Node.vala',
   'src/canvas/Port.vala',
   'src/canvas/Connection.vala',
+  'src/canvas/AutoLayout.vala',
   
   # Backend
   'src/backend/Backend.vala',

@@ -58,6 +58,14 @@ namespace Crosspipe {
             zoom_fit_action.activate.connect ((_action, _parameter) => canvas.fit_to_content ());
             action_group.add_action (zoom_fit_action);
             
+            var auto_layout_action = new SimpleAction ("auto-layout", null);
+            auto_layout_action.activate.connect ((_action, _parameter) => {
+                Canvas.AutoLayout.apply (canvas.get_nodes (), canvas.get_connections ());
+                canvas.fit_to_content ();
+                zoom = canvas.zoom;
+            });
+            action_group.add_action (auto_layout_action);
+
             var refresh_action = new SimpleAction ("refresh", null);
             refresh_action.activate.connect ((_action, _parameter) => on_refresh ());
             action_group.add_action (refresh_action);
@@ -104,6 +112,7 @@ namespace Crosspipe {
             var menu = new Menu ();
             menu.append ("Refresh", "win.refresh");
             menu.append ("Disconnect All", "win.disconnect-all");
+            menu.append ("Auto Layout", "win.auto-layout");
             
             var view_section = new Menu ();
             view_section.append ("Zoom In", "win.zoom-in");
@@ -157,6 +166,11 @@ namespace Crosspipe {
             zoom_box.append (zoom_fit_btn);
             
             header.pack_start (zoom_box);
+
+            var auto_layout_btn = new Gtk.Button.from_icon_name ("view-sort-ascending-symbolic");
+            auto_layout_btn.tooltip_text = "Auto Layout (Ctrl+L)";
+            auto_layout_btn.action_name = "win.auto-layout";
+            header.pack_start (auto_layout_btn);
             
             // Main content
             var main_box = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
