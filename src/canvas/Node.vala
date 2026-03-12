@@ -50,9 +50,9 @@ namespace Crosspipe.Canvas {
             port.parent_node = this;
             
             if (port.direction == PortDirection.INPUT) {
-                input_ports.add (port);
+                insert_sorted (input_ports, port);
             } else {
-                output_ports.add (port);
+                insert_sorted (output_ports, port);
             }
             
             update_theme ();
@@ -79,6 +79,16 @@ namespace Crosspipe.Canvas {
             return null;
         }
         
+        private void insert_sorted (Gee.ArrayList<Port> ports, Port port) {
+            for (int i = 0; i < ports.size; i++) {
+                if (port.name.collate (ports[i].name) < 0) {
+                    ports.insert (i, port);
+                    return;
+                }
+            }
+            ports.add (port);
+        }
+
         // Update header/body colors based on theme
         public void update_theme () {
             PortType type = PortType.OTHER;
