@@ -16,6 +16,7 @@ namespace Crosspipe.Backend {
         // Signals for graph changes
         public signal void node_added (uint id, string name, string nick, NodeMode mode, NodeType node_type);
         public signal void node_removed (uint id);
+        public signal void node_renamed (uint id, string name);
         public signal void port_added (uint node_id, uint port_id, string name, 
                                        bool is_input, Canvas.PortType port_type, PortFlags flags);
         public signal void port_removed (uint node_id, uint port_id);

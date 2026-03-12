@@ -900,6 +900,13 @@ namespace Crosspipe.Canvas {
             }
         }
         
+        public void rename_node (uint node_id, string name) {
+            if (nodes.has_key (node_id)) {
+                nodes[node_id].name = name;
+                queue_draw ();
+            }
+        }
+
         public void add_port_to_node (uint node_id, Port port) {
             if (nodes.has_key (node_id)) {
                 nodes[node_id].add_port (port);

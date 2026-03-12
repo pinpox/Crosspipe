@@ -241,6 +241,23 @@ namespace PipeWire {
     
     [CCode (cname = "PW_KEY_APP_ICON_NAME")]
     public const string KEY_APP_ICON_NAME;
+
+    [CCode (cname = "struct pw_node_info", has_type_id = false)]
+    public struct NodeInfo {
+        public uint32 id;
+        public uint32 max_input_ports;
+        public uint32 max_output_ports;
+        public uint64 change_mask;
+        public uint32 n_input_ports;
+        public uint32 n_output_ports;
+        public int state;
+        public unowned string? error;
+        [CCode (type = "struct spa_dict*")]
+        public SPA.Dict? props;
+    }
+
+    [CCode (cname = "PW_VERSION_NODE_EVENTS")]
+    public const uint32 VERSION_NODE_EVENTS;
 }
 
 [CCode (cheader_filename = "spa/utils/hook.h", cprefix = "spa_hook_", lower_case_cprefix = "spa_hook_")]

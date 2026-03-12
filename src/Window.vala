@@ -235,6 +235,7 @@ namespace Crosspipe {
                 backend = new Backend.PipeWireBackend ();
                 backend.node_added.connect ((id, name, nick, mode, node_type) => on_node_added (id, name, nick, mode, node_type));
                 backend.node_removed.connect ((id) => on_node_removed (id));
+                backend.node_renamed.connect ((id, name) => canvas.rename_node (id, name));
                 backend.port_added.connect ((node_id, port_id, name, is_input, port_type, flags) => on_port_added (node_id, port_id, name, is_input, port_type, flags));
                 backend.link_added.connect ((link_id, out_port, in_port) => on_link_added (link_id, out_port, in_port));
                 backend.link_removed.connect ((link_id, out_port, in_port) => on_link_removed (link_id, out_port, in_port));

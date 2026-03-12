@@ -48,4 +48,19 @@ namespace GPW {
         public GlobalFunc global;
         public GlobalRemoveFunc global_remove;
     }
+
+    [CCode (cname = "gpw_node_add_listener")]
+    public void node_add_listener (PipeWire.Proxy proxy,
+                                   ref SPA.Hook listener,
+                                   ref GPW.NodeEvents events,
+                                   void* data);
+
+    [CCode (has_target = false)]
+    public delegate void NodeInfoFunc (void *data, [CCode (type = "const struct pw_node_info*")] PipeWire.NodeInfo? info);
+
+    [CCode (cname = "struct pw_node_events", has_type_id = false)]
+    public struct NodeEvents {
+        public uint32 version;
+        public NodeInfoFunc info;
+    }
 }

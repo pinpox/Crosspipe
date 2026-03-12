@@ -69,9 +69,14 @@ namespace Crosspipe.Backend {
             public NodeMode mode;         // Input/Output/Duplex
             public NodeType node_type;    // Audio/Video/MIDI flags
             public string? media_class;   // Original media.class string
+            public string? app_name;      // Application name for name rebuilding
+            public string? node_desc;     // Node description for name rebuilding
             public bool is_sink;          // Legacy compatibility
             public bool visible;          // Whether node has been shown (has ports)
-            
+            public PipeWire.Proxy? proxy; // Bound proxy for node info events
+            public SPA.Hook listener;     // Node event listener
+            public GPW.NodeEvents events; // Node events struct
+
             public NodeInfo (uint id, string name, string nick, NodeMode mode, NodeType node_type, string? media_class) {
                 this.id = id;
                 this.name = name;
@@ -81,6 +86,7 @@ namespace Crosspipe.Backend {
                 this.media_class = media_class;
                 this.is_sink = (mode == NodeMode.INPUT);
                 this.visible = false;
+                this.listener = SPA.Hook();
             }
         }
         
@@ -402,7 +408,7 @@ namespace Crosspipe.Backend {
             if (name == null) name = props.get(PipeWire.KEY_NODE_DESCRIPTION);
         }
         if (type == PipeWire.Node.INTERFACE_NAME) {
-            debug("PipeWireBackend: Node global id=%u", id); 
+            debug("PipeWireBackend: Node global id=%u", id);
             // Parse node name following qpwgraph pattern:
             string? node_desc = null;
             string? node_nick = null;
@@ -423,7 +429,7 @@ namespace Crosspipe.Backend {
                 app_name = props.get(PipeWire.KEY_APP_NAME);
                 media_class = props.get(PipeWire.KEY_MEDIA_CLASS);
             }
-            
+
             // Sanitize and limit lengths to prevent DoS
             if (node_desc != null && node_desc.length > 256) node_desc = node_desc.substring(0, 256);
             if (node_nick != null && node_nick.length > 256) node_nick = node_nick.substring(0, 256);
@@ -471,7 +477,22 @@ namespace Crosspipe.Backend {
             }
             
             var node_info = new PipeWireBackend.NodeInfo(id, node_name, nick, node_mode, node_type, media_class);
+            node_info.app_name = app_name;
+            node_info.node_desc = node_desc;
             self.nodes_map.set(id, node_info);
+
+            // Bind to node proxy to get full info (including media.name)
+            // Must be done after inserting into map so the NodeInfo pointer is stable
+            if (self.registry != null) {
+                var proxy = self.registry.bind(id, PipeWire.Node.INTERFACE_NAME, PipeWire.Node.VERSION, 0);
+                if (proxy != null) {
+                    node_info.proxy = (owned) proxy;
+                    node_info.events = GPW.NodeEvents();
+                    node_info.events.version = PipeWire.VERSION_NODE_EVENTS;
+                    node_info.events.info = on_node_info;
+                    GPW.node_add_listener(node_info.proxy, ref node_info.listener, ref node_info.events, self);
+                }
+            }
             
             // Check if ports already exist for this node
             bool has_ports = false;
@@ -662,6 +683,41 @@ namespace Crosspipe.Backend {
             if (self.initial_scan_done) {
                 Idle.add (() => {
                     self.link_removed (id, out_port, in_port);
+                    return false;
+                });
+            }
+        }
+    }
+
+    // Node info event handler - receives full node properties including media.name
+    internal static void on_node_info (void* data, PipeWire.NodeInfo? info) {
+        if (info == null) return;
+        var self = (PipeWireBackend)data;
+        uint id = info.id;
+
+        var node = self.nodes_map.get(id);
+        if (node == null) return;
+
+        if (info.props == null) return;
+
+        string? media_name = info.props.get(PipeWire.KEY_MEDIA_NAME);
+        if (media_name == null || media_name.length == 0) return;
+        if (media_name.length > 256) media_name = media_name.substring(0, 256);
+
+        // Build updated name with media.name for stream differentiation
+        string new_name;
+        if (node.app_name != null && node.app_name.length > 0 && node.app_name != node.node_desc) {
+            new_name = node.app_name + "/" + media_name;
+        } else {
+            new_name = (node.node_desc ?? "node") + " - " + media_name;
+        }
+
+        if (new_name != node.name) {
+            node.name = new_name;
+            debug("PipeWireBackend: Node %u renamed to '%s' (media.name='%s')", id, new_name, media_name);
+            if (node.visible) {
+                Idle.add (() => {
+                    self.node_renamed (id, new_name);
                     return false;
                 });
             }

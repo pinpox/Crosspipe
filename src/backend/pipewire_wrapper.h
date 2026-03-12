@@ -35,3 +35,8 @@ void gpw_registry_add_listener(struct pw_registry *registry,
                                struct spa_hook *listener,
                                const struct pw_registry_events *events,
                                void *data);
+
+void gpw_node_add_listener(struct pw_proxy *proxy,
+                           struct spa_hook *listener,
+                           const struct pw_node_events *events,
+                           void *data);

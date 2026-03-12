@@ -5,7 +5,7 @@ namespace Crosspipe.Canvas {
         
         // Node properties
         public uint node_id { get; construct; }
-        public string name { get; construct; }
+        public string name { get; set construct; }
         public bool is_sink { get; construct; }
         
         // Ports
